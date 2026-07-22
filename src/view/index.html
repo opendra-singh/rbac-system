@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Auth Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 300px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .toggle {
+            margin-top: 10px;
+            text-align: center;
+            color: blue;
+            cursor: pointer;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sign In -->
+    <div id="signinForm">
+        <h2>Sign In</h2>
+        <input type="text" placeholder="Username" id="signinUsername">
+        <input type="password" placeholder="Password" id="signinPassword">
+        <button onclick="signin()">Sign In</button>
+        <div class="toggle" onclick="showSignup()">Don't have an account? Sign Up</div>
+    </div>
+
+    <!-- Sign Up -->
+    <div id="signupForm" class="hidden">
+        <h2>Sign Up</h2>
+        <input type="text" placeholder="First Name" id="firstName">
+        <input type="text" placeholder="Last Name" id="lastName">
+        <input type="text" placeholder="Username" id="signupUsername">
+        <input type="email" placeholder="Email" id="email">
+        <input type="password" placeholder="Password" id="signupPassword">
+        <button onclick="signup()">Sign Up</button>
+        <div class="toggle" onclick="showSignin()">Already have an account? Sign In</div>
+    </div>
+
+</div>
+
+<script>
+    function showSignup() {
+        document.getElementById("signinForm").classList.add("hidden");
+        document.getElementById("signupForm").classList.remove("hidden");
+    }
+
+    function showSignin() {
+        document.getElementById("signupForm").classList.add("hidden");
+        document.getElementById("signinForm").classList.remove("hidden");
+    }
+
+    async function signin() {
+        const username = document.getElementById("signinUsername").value;
+        const password = document.getElementById("signinPassword").value;
+
+        const signinRes = await fetch( "/signin", {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body : JSON.stringify({
+                username,
+                password
+            })
+        })
+        const response = await signinRes.json();
+        if( signinRes.status == 200 ) {
+            localStorage.setItem('token', response.token);
+        }
+    }
+
+    async function signup() {
+        const data = {
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            username: document.getElementById("signupUsername").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("signupPassword").value
+        };
+
+        const singupRes = await fetch( "/signup", {
+            method : 'POST',
+            headers: {
+                'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body : JSON.stringify({
+                username : data.username,
+                email: data.email,
+                fname : data.firstName,
+                lname: data.lastName,
+                password: data.password
+            })
+        } )
+        if ( singupRes.status == 200 ) {
+            alert('You are signed up, now login here')
+            showSignin();
+        }
+    }
+</script>
+
+</body>
+</html>

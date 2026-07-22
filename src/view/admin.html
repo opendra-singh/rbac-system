@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Event Panel</title>
+
+  <style>
+    :root{
+      --theme-color: #2563eb;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --border: #d1d5db;
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    .title{
+      font-size:28px;
+      font-weight:bold;
+      color: var(--theme-color);
+    }
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    button,
+    select,
+    input,
+    textarea{
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      outline:none;
+    }
+
+    button{
+      cursor:pointer;
+      background: var(--theme-color);
+      color:white;
+      border:none;
+      transition:0.2s;
+    }
+
+    button:hover{
+      opacity:0.9;
+    }
+
+    .container{
+      display:grid;
+      grid-template-columns: 350px 1fr;
+      gap:20px;
+    }
+
+    .card{
+      background: var(--card);
+      border-radius:12px;
+      padding:20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .form-group{
+      margin-bottom:14px;
+    }
+
+    .form-group label{
+      display:block;
+      margin-bottom:6px;
+      font-size:14px;
+      font-weight:bold;
+    }
+
+    .form-group input,
+    .form-group textarea{
+      width:100%;
+    }
+
+    textarea{
+      resize:vertical;
+      min-height:70px;
+    }
+
+    .events-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:15px;
+    }
+
+    .events-grid{
+      display:grid;
+      gap:15px;
+    }
+
+    .event-card{
+      border:1px solid var(--border);
+      border-left:5px solid var(--theme-color);
+      border-radius:10px;
+      padding:15px;
+      background:#fff;
+    }
+
+    .event-title{
+      font-size:20px;
+      font-weight:bold;
+      margin-bottom:10px;
+      color: var(--theme-color);
+    }
+
+    .event-row{
+      margin-bottom:6px;
+      font-size:14px;
+    }
+
+    .event-actions{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+    }
+
+    .delete-btn{
+      background:#dc2626;
+    }
+
+    .edit-btn{
+      background:#f59e0b;
+    }
+
+    .empty{
+      text-align:center;
+      padding:40px;
+      color:#6b7280;
+      border:2px dashed #cbd5e1;
+      border-radius:10px;
+    }
+
+    @media(max-width: 900px){
+      .container{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="topbar">
+    <div class="title">Event Admin Panel</div>
+
+    <div class="top-actions">
+
+      <select id="themeSelector">
+        <option value="#dc2626">Red</option>
+        <option value="#eab308">Yellow</option>
+      </select>
+
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- LEFT FORM -->
+    <div class="card">
+
+      <h2 id="formTitle">Add Event</h2>
+
+      <br/>
+
+      <form id="eventForm">
+
+        <div class="form-group">
+          <label>Event Name</label>
+          <input type="text" id="eventName" required />
+        </div>
+
+        <div class="form-group">
+          <label>Event Venue</label>
+          <input type="text" id="eventVenue" required />
+        </div>
+
+        <script>
+            async function allAdmin() {
+                const allAdmin = await fetch("/admin/fetch", {
+                method: "get",
+                headers: {
+                    'Content-Type': 'application/json; charset=UTF-8'
+                },
+            })
+            const response = await allAdmin.json();
+            }
+            allAdmin()
+        </script>
+
+        <div class="form-group">
+          <label>Organised By</label>
+          <input type="text" id="organisedBy" required />
+        </div>
+
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="eventDate" required />
+        </div>
+
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="eventTime" required />
+        </div>
+
+        <div class="form-group">
+          <label>Gate Closing Time</label>
+          <input type="time" id="gateClosingTime" />
+        </div>
+
+        <div class="form-group">
+          <label>Who Can Attend</label>
+          <input type="text" id="whoCanAttend" placeholder="Everyone, Members only etc"/>
+        </div>
+
+        <div class="form-group">
+          <label>Restrictions For</label>
+          <input type="text" id="restrictionsFor" placeholder="Under 18, outsiders etc"/>
+        </div>
+
+        <div class="form-group">
+          <label>Comments</label>
+          <textarea id="comments"></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Add Event</button>
+
+        <script>
+            const button = document.querySelector('#submitBtn')
+            button.addEventListener('click', async (e) => {
+                e.preventDefault()
+                let data = {
+                    eventname : document.getElementById('eventName').value,
+                    eventvenue : document.getElementById('eventVenue').value,
+                    organisedby : document.getElementById('organisedBy').value,
+                    eventdate : document.getElementById('eventDate').value,
+                    eventtime : document.getElementById('eventTime').value,
+                    gateclosingtime : document.getElementById('gateClosingTime').value,
+                    whocanattend : document.getElementById('whoCanAttend').value,
+                    restrictionsfor : document.getElementById('restrictionsFor').value,
+                    comments : document.getElementById('comments').value
+                }
+                if( button.innerText == 'Add Event' ) {
+                    data = {...data, type:"add"}
+                    const response = await fetch("/events/add", {
+                        method:"POST",
+                        headers: {
+                            'Content-Type': 'application/json; charset=UTF-8'
+                        },
+                        body:JSON.stringify(data)
+                    })
+                    const parshedRes = await response.json()
+                    if( response.status == 200 ){
+                        alert(parshedRes.message)
+                        document.getElementById('eventName').value = '';
+                        document.getElementById('eventVenue').value = '';
+                        document.getElementById('organisedBy').value = '';
+                        document.getElementById('eventDate').value = '';
+                        document.getElementById('eventTime').value = '';
+                        document.getElementById('gateClosingTime').value = '';
+                        document.getElementById('whoCanAttend').value = '';
+                        document.getElementById('restrictionsFor').value = '';
+                        document.getElementById('comments').value = '';
+                    }
+                }
+            })
+        </script>
+
+      </form>
+
+    </div>
+
+    <!-- RIGHT EVENTS -->
+    <div class="card">
+
+      <div class="events-header">
+        <h2>All Events</h2>
+      </div>
+
+      <div id="eventsContainer" class="events-grid"></div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    let events = [];
+    let editingId = null;
+
+    const eventForm = document.getElementById("eventForm");
+    const eventsContainer = document.getElementById("eventsContainer");
+    const submitBtn = document.getElementById("submitBtn");
+    const formTitle = document.getElementById("formTitle");
+
+    // THEME CHANGE
+    document.getElementById("themeSelector").addEventListener("change", function(){
+      document.documentElement.style.setProperty("--theme-color", this.value);
+    });
+
+    // LOGOUT BUTTON
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      // You can replace this
+      alert("Logout clicked");
+    });
+
+    // RENDER EVENTS
+    function renderEvents(){
+
+      if(events.length === 0){
+        eventsContainer.innerHTML = `
+          <div class="empty">
+            No events added yet.
+          </div>
+        `;
+        return;
+      }
+
+      eventsContainer.innerHTML = "";
+
+      events.forEach(event => {
+
+        const card = document.createElement("div");
+        card.className = "event-card";
+
+        card.innerHTML = `
+          <div class="event-title">${event.eventName}</div>
+
+          <div class="event-row"><strong>Venue:</strong> ${event.eventVenue}</div>
+          <div class="event-row"><strong>Organised By:</strong> ${event.organisedBy}</div>
+          <div class="event-row"><strong>Date:</strong> ${event.eventDate}</div>
+          <div class="event-row"><strong>Time:</strong> ${event.eventTime}</div>
+          <div class="event-row"><strong>Gate Closing:</strong> ${event.gateClosingTime}</div>
+          <div class="event-row"><strong>Who Can Attend:</strong> ${event.whoCanAttend}</div>
+          <div class="event-row"><strong>Restrictions:</strong> ${event.restrictionsFor}</div>
+          <div class="event-row"><strong>Comments:</strong> ${event.comments}</div>
+
+          <div class="event-actions">
+            <button class="edit-btn" onclick="editEvent('${event.id}')">
+              Edit
+            </button>
+
+            <button class="delete-btn" onclick="deleteEvent('${event.id}')">
+              Delete
+            </button>
+          </div>
+        `;
+
+        eventsContainer.appendChild(card);
+
+      });
+    }
+
+    // RESET FORM
+    function resetForm(){
+
+      eventForm.reset();
+      editingId = null;
+      submitBtn.innerText = "Add Event";
+      formTitle.innerText = "Add Event";
+
+    }
+
+    // ADD / UPDATE EVENT
+    eventForm.addEventListener("submit", function(e){
+
+      e.preventDefault();
+
+      const eventData = {
+
+        id: editingId || Date.now().toString(),
+
+        eventName: document.getElementById("eventName").value,
+        eventVenue: document.getElementById("eventVenue").value,
+        organisedBy: document.getElementById("organisedBy").value,
+        eventDate: document.getElementById("eventDate").value,
+        eventTime: document.getElementById("eventTime").value,
+        gateClosingTime: document.getElementById("gateClosingTime").value,
+        whoCanAttend: document.getElementById("whoCanAttend").value,
+        restrictionsFor: document.getElementById("restrictionsFor").value,
+        comments: document.getElementById("comments").value
+
+      };
+
+      if(editingId){
+
+        events = events.map(ev => 
+          ev.id === editingId ? eventData : ev
+        );
+
+      } else {
+
+        events.push(eventData);
+
+      }
+
+      renderEvents();
+      resetForm();
+
+      /*
+        Backend integration example:
+
+        fetch("/api/events", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(eventData)
+        })
+
+      */
+
+    });
+
+    // DELETE EVENT
+    function deleteEvent(id){
+
+      const confirmDelete = confirm("Delete this event?");
+
+      if(!confirmDelete) return;
+
+      events = events.filter(event => event.id !== id);
+
+      renderEvents();
+
+      /*
+        fetch(`/api/events/${id}`, {
+          method: "DELETE"
+        })
+      */
+
+    }
+
+    // EDIT EVENT
+    function editEvent(id){
+
+      const event = events.find(ev => ev.id === id);
+
+      if(!event) return;
+
+      editingId = id;
+
+      document.getElementById("eventName").value = event.eventName;
+      document.getElementById("eventVenue").value = event.eventVenue;
+      document.getElementById("organisedBy").value = event.organisedBy;
+      document.getElementById("eventDate").value = event.eventDate;
+      document.getElementById("eventTime").value = event.eventTime;
+      document.getElementById("gateClosingTime").value = event.gateClosingTime;
+      document.getElementById("whoCanAttend").value = event.whoCanAttend;
+      document.getElementById("restrictionsFor").value = event.restrictionsFor;
+      document.getElementById("comments").value = event.comments;
+
+      submitBtn.innerText = "Update Event";
+      formTitle.innerText = "Edit Event";
+
+    }
+
+    // INITIAL
+    renderEvents();
+
+  </script>
+
+</body>
+</html>
